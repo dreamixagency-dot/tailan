@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="mn" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyFinance Pro - Санхүүгийн Цогц Систем</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- html2pdf.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- SheetJS (Excel уншихад ашиглана) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .active-menu {
+            background-color: #047857 !important;
+            color: white !important;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            .print-area { width: 100% !important; max-width: 100% !important; box-shadow: none !important; border: none !important; }
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col md:flex-row text-slate-800 bg-slate-50">
+
+    <!-- Мэдээлэл илгээх хэсэг (Toast Notification) -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2 text-sm font-semibold"></div>
+
+    <!-- ЗҮҮН ТАЛЫН ЦЭС (Sidebar Navigation) -->
+    <aside class="w-full md:w-64 bg-slate-900 text-slate-300 flex flex-col no-print border-r border-slate-800">
+        <div class="p-6 border-b border-slate-800 flex items-center gap-3">
+            <div class="p-2 bg-emerald-500 rounded-xl text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-lg font-extrabold text-white tracking-wider">EasyFinance</h1>
+                <p class="text-[10px] text-emerald-400 font-bold uppercase tracking-widest">PRO хувилбар</p>
+            </div>
+        </div>
+
+        <!-- Цэсний холбоосууд -->
+        <nav class="flex-1 px-4 py-6 space-y-1.5">
+            <button onclick="navigateTo('dashboard')" id="menu-dashboard" class="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all active-menu">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4zM14 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2v-4z" />
+                </svg>
+                Хянах самбар (Dashboard)
+            </button>
+
+            <button onclick="navigateTo('input')" id="menu-input" class="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                Өгөгдөл бүртгэх, оруулах
+            </button>
+
+            <button onclick="navigateTo('calculator')" id="menu-calculator" class="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 00-2 2z" />
+                </svg>
+                Тооцоолох & Томьёо
+            </button>
+
+            <button onclick="navigateTo('reports')" id="menu-reports" class="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                Санхүүгийн тайлангууд
+            </button>
+
+            <button onclick="navigateTo('audit')" id="menu-audit" class="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+                Алдаа хяналт & Дүгнэлт
+            </button>
+        </nav>
+
+        <!-- Хөлийн хэсэг дэх удирдлагууд -->
+        <div class="p-4 border-t border-slate-800 space-y-2">
+            <button onclick="exportData()" class="w-full py-2 text-xs font-semibold rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors flex items-center justify-center gap-1.5">
+                📥 Өгөгдөл экспортлох
+            </button>
+            <label class="w-full py-2 text-xs font-semibold rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors flex items-center justify-center gap-1.5 cursor-pointer text-center">
+                📤 Файлаас уншуулах
+                <input type="file" id="importFile" onchange="importData(event)" class="hidden">
+            </label>
+        </div>
+    </aside>
+
+    <!-- БАРУУН ТАЛЫН ҮНДСЭН ХЭСЭГ (Main Content Area) -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+        
+        <!-- ДЭЭД ХЭРЭГСЛИЙН МӨР (Header Toolbar) -->
+        <header class="bg-white border-b border-slate-200 py-4 px-6 md:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 no-print">
+            <div class="flex items-center gap-4">
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-400">Идэвхтэй Компани:</h2>
+                    <p id="header-company-name" class="text-base font-extrabold text-slate-900">Элит Трэйд ХХК</p>
+                </div>
+                <div class="h-8 w-[1px] bg-slate-200"></div>
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-400">Хугацаа:</h2>
+                    <p id="header-period" class="text-base font-extrabold text-slate-900">2026 оны 1-р улирал</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <button onclick="loadDemoData()" class="px-4 py-2 text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition-colors flex items-center gap-1.5">
+                    Жишээ өгөгдөл ачааллах
+                </button>
+                <button id="btn-master-pdf" onclick="downloadActiveReportPDF()" class="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-all shadow-md shadow-emerald-100 flex items-center gap-1.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    PDF Татах
+                </button>
+            </div>
+        </header>
+
+        <!-- ХУУДАСНЫ ДОТОРХ КОНТЕНТ (Dynamic Pages) -->
+        <main class="flex-1 p-6 md:p-8 max-w-6xl w-full mx-auto">
+            
+            <!-- PAGE 1: DASHBOARD -->
+            <div id="page-dashboard" class="space-y-6">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-2xl font-bold text-slate-900">Санхүүгийн өнөөгийн байдал</h2>
+                    <span class="text-xs bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-full">Бодит хугацааны хяналт</span>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                        <div class="p-3 bg-emerald-100 text-emerald-700 rounded-xl">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase">Борлуулалтын орлого</p>
+                            <h3 id="card-revenue" class="text-lg font-bold text-slate-900">0 ₮</h3>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                        <div class="p-3 bg-indigo-100 text-indigo-700 rounded-xl">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase">Цэвэр ашиг</p>
+                            <h3 id="card-netprofit" class="text-lg font-bold text-slate-900">0 ₮</h3>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                        <div class="p-3 bg-blue-100 text-blue-700 rounded-xl">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase">Нийт хөрөнгө</p>
+                            <h3 id="card-assets" class="text-lg font-bold text-slate-900">0 ₮</h3>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                        <div class="p-3 bg-red-100 text-red-700 rounded-xl">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase">Нийт Өр төлбөр</p>
+                            <h3 id="card-liabilities" class="text-lg font-bold text-slate-900">0 ₮</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts & Breakdown Section (Dynamic HTML Graphics) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Хөрөнгө ба Өр Төлбөр харьцаа -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                        <h3 class="text-base font-bold text-slate-900">Санхүүгийн бүтэц (Capital Structure)</h3>
+                        <div class="space-y-4">
+                            <!-- Эздийн өмчийн эзлэх хувь -->
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+                                    <span>Эздийн өмч (Өөрийн хөрөнгө)</span>
+                                    <span id="chart-equity-percent">0%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                    <div id="chart-equity-bar" class="bg-emerald-500 h-full rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <!-- Өр төлбөрийн эзлэх хувь -->
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+                                    <span>Нийт өр төлбөр (Зээлжих санхүүжилт)</span>
+                                    <span id="chart-debt-percent">0%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                    <div id="chart-debt-bar" class="bg-red-500 h-full rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed italic">Компанийн санхүүжилтийг өөрөөсөө болон зээлээр хэрхэн бүрдүүлсний харьцаа.</p>
+                    </div>
+
+                    <!-- Орлого ба зардлын бүтцийн харьцаа -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                        <h3 class="text-base font-bold text-slate-900">Орлого vs Нийт зардал</h3>
+                        <div class="flex items-center justify-between">
+                            <div class="space-y-1">
+                                <span class="text-xs font-bold text-slate-400 uppercase">Үйл ажиллагааны зардлын харьцаа</span>
+                                <h4 id="chart-opex-ratio" class="text-2xl font-black text-slate-900">0%</h4>
+                            </div>
+                            <div class="p-3 bg-amber-50 rounded-xl text-amber-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
+                                </svg>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            Орлогын нэг төгрөг тутамд ногдох үйл ажиллагааны зардлын хэмжээ. Буурах тусам бизнесийн ашиг нэмэгдэнэ.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Quick Navigation Box -->
+                <div class="bg-indigo-900 text-white p-6 rounded-2xl shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div class="space-y-1 text-center md:text-left">
+                        <h3 class="text-lg font-bold">Одоо санхүүгийн өгөгдлөө оруулахад бэлэн үү?</h3>
+                        <p class="text-xs text-indigo-200">Зүүн талын цэсээр шилжин мэдээллээ шивж эсвэл бэлэн зэрэглэлийг ачааллана уу.</p>
+                    </div>
+                    <button onclick="navigateTo('input')" class="bg-white text-indigo-950 font-bold px-6 py-2.5 rounded-xl text-sm hover:bg-slate-100 transition-all shadow">
+                        Өгөгдөл бүртгэх цонх руу очих &rarr;
+                    </button>
+                </div>
+            </div>
+
+            <!-- PAGE 2: DATA INPUT / REGISTRATION -->
+            <div id="page-input" class="hidden space-y-6">
+                <div class="flex justify-between items-center pb-2 border-b">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">Өгөгдөл оруулах цэс</h2>
+                        <p class="text-xs text-slate-500">Байгууллагын санхүүгийн үзүүлэлтүүдээ энд бүртгэнэ үү.</p>
+                    </div>
+                </div>
+
+                <!-- Excel Import / Export Prominent Header Section (ШИНЭ) -->
+                <div class="bg-gradient-to-r from-emerald-800 to-teal-950 text-white p-6 rounded-2xl shadow-xl space-y-4">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div class="space-y-1">
+                            <h3 class="text-lg font-extrabold flex items-center gap-2 text-emerald-100">
+                                📊 Excel-ээр шуурхай оруулах & уншуулах
+                            </h3>
+                            <p class="text-xs text-emerald-200/90 leading-relaxed">
+                                Таны ажлыг хөнгөвчлөхийн тулд бэлэн Excel загвар бэлдлээ. Файлыг татан авч өөрийн тоонуудыг оруулаад буцааж ачааллахад л хангалттай.
+                            </p>
+                        </div>
+                        <button onclick="downloadExcelTemplate()" class="bg-white text-emerald-900 hover:bg-emerald-50 font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-2 shadow transition-all shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            Загвар Excel татах
+                        </button>
+                    </div>
+                    <div class="border-t border-emerald-700/60 pt-4 flex flex-col md:flex-row items-start md:items-center gap-4">
+                        <span class="text-xs font-bold text-emerald-200/90">Өөрийн бэлэн Excel файлыг сонгох:</span>
+                        <label class="flex-1 w-full bg-emerald-950/45 hover:bg-emerald-950/60 border border-emerald-500 border-dashed rounded-xl p-3 text-center cursor-pointer transition-all flex items-center justify-center gap-2 text-xs font-bold">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            <span>Файл оруулах (.xlsx, .xls)</span>
+                            <input type="file" id="importExcelFile" onchange="importExcel(event)" accept=".xlsx, .xls" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Accordion/Sections -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <!-- Section 1: Company Profile -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex items-center gap-2 border-b pb-2">
+                            <span class="p-1.5 bg-slate-100 rounded-md text-slate-700">🏢</span>
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-800">1. Байгууллагын мэдээлэл</h3>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">Компанийн нэр</label>
+                                <input type="text" id="inp-companyName" value="Элит Трэйд ХХК" oninput="updateData()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">Тайлант хугацаа</label>
+                                <input type="text" id="inp-reportPeriod" value="2026 оны 1-р улирал" oninput="updateData()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Revenue and COGS -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex items-center gap-2 border-b pb-2">
+                            <span class="p-1.5 bg-emerald-50 rounded-md text-emerald-700">💵</span>
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-800">2. Орлого & Борлуулалт</h3>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">Борлуулалтын орлого (+)</label>
+                                <input type="number" id="inp-revenue" value="45000000" oninput="updateData()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">Борлуулсан бүтээгдэхүүний өртөг (-)</label>
+                                <input type="number" id="inp-cogs" value="18000000" oninput="updateData()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Operating Expenses (Opex) -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4 md:col-span-2">
+                        <div class="flex items-center gap-2 border-b pb-2">
+                            <span class="p-1.5 bg-red-50 rounded-md text-red-700">📉</span>
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-red-800">3. Үйл ажиллагааны зардлууд</h3>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">Цалингийн зардал</label>
+                                <input type="number" id="inp-salaryExp" value="12000000" oninput="updateData()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">Түрээсийн зардал</label>
+                                <input type="number" id="inp-rentExp" value="3500000" oninput="updateData()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">Маркетингийн зардал</label>
+                                <input type="number" id="inp-marketingExp" value="1500000" oninput="updateData()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">Бусад ерөнхий зардал</label>
+                                <input type="number" id="inp-otherExp" value="2000000" oninput="updateData()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">Хүүгийн зардал (Банкны зээл)</label>
+                                <input type="number" id="inp-interestExp" value="800000" oninput="updateData()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">Татварын хувь (%)</label>
+                                <input type="number" id="inp-taxRate" value="10" oninput="updateData()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 4: Assets (Хөрөнгө) -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex items-center gap-2 border-b pb-2">
+                            <span class="p-1.5 bg-indigo-50 rounded-md text-indigo-700">📦</span>
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-indigo-800">4. Хөрөнгө (Assets)</h3>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">Мөнгө (Дансанд буй)</label>
+                                <input type="number" id="inp-cash" value="15000000" oninput="updateData()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">Авлага (Харилцагчдаас)</label>
+                                <input type="number" id="inp-receivables" value="8500000" oninput="updateData()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">Бараа материал</label>
+                                <input type="number" id="inp-inventory" value="12000000" oninput="updateData()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">Үндсэн хөрөнгө</label>
+                                <input type="number" id="inp-fixedAssets" value="35000000" oninput="updateData()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 5: Liabilities & Equity -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex items-center gap-2 border-b pb-2">
+                            <span class="p-1.5 bg-amber-50 rounded-md text-amber-700">⚖️</span>
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-amber-800">5. Өр төлбөр & Эздийн өмч</h3>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">Өглөг (Нийлүүлэгчид)</label>
+                                <input type="number" id="inp-payables" value="9500000" oninput="updateData()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">Банкны зээл</label>
+                                <input type="number" id="inp-loans" value="15000000" oninput="updateData()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none">
+                            </div>
+                            <div class="col-span-2">
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">Хувь нийлүүлсэн хөрөнгө (Оруулсан өмч)</label>
+                                <input type="number" id="inp-equity" value="40000000" oninput="updateData()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- PAGE 3: CALCULATIONS & FORMULAS -->
+            <div id="page-calculator" class="hidden space-y-6">
+                <div class="flex justify-between items-center pb-4 border-b">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">Санхүүгийн тооцоолох аргачлал</h2>
+                        <p class="text-xs text-slate-500">Системийн хийсэн тооцооллыг нээлттэй харах цонх.</p>
+                    </div>
+                </div>
+
+                <!-- Step Ledger Formulas -->
+                <div class="space-y-4">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                        <h3 class="text-base font-bold text-slate-800 border-b pb-2 flex items-center gap-2">
+                            <span class="text-emerald-500">●</span> Орлого, зардлын тооцоолол
+                        </h3>
+                        
+                        <div class="space-y-3 font-mono text-sm">
+                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100 flex flex-col sm:flex-row justify-between gap-2">
+                                <div>
+                                    <span class="text-xs font-bold text-slate-400 block">Бохир ашиг = Борлуулалтын Орлого - Өртөг</span>
+                                    <span id="calc-grossprofit-formula" class="text-slate-700">0 - 0</span>
+                                </div>
+                                <span id="calc-grossprofit-result" class="font-bold text-emerald-700">0 ₮</span>
+                            </div>
+
+                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100 flex flex-col sm:flex-row justify-between gap-2">
+                                <div>
+                                    <span class="text-xs font-bold text-slate-400 block">Үйл ажиллагааны нийт зардал = Цалин + Түрээс + Маркетинг + Бусад</span>
+                                    <span id="calc-opex-formula" class="text-slate-700">0 + 0 + 0 + 0</span>
+                                </div>
+                                <span id="calc-opex-result" class="font-bold text-red-700">0 ₮</span>
+                            </div>
+
+                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100 flex flex-col sm:flex-row justify-between gap-2">
+                                <div>
+                                    <span class="text-xs font-bold text-slate-400 block">Үйл ажиллагааны ашиг (EBIT) = Бохир Ашиг - Нийт ҮА Зардал</span>
+                                    <span id="calc-ebit-formula" class="text-slate-700">0 - 0</span>
+                                </div>
+                                <span id="calc-ebit-result" class="font-bold text-slate-900">0 ₮</span>
+                            </div>
+
+                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100 flex flex-col sm:flex-row justify-between gap-2">
+                                <div>
+                                    <span class="text-xs font-bold text-slate-400 block">Татвар ногдох ашиг (EBT) = EBIT - Хүүгийн зардал</span>
+                                    <span id="calc-ebt-formula" class="text-slate-700">0 - 0</span>
+                                </div>
+                                <span id="calc-ebt-result" class="font-bold text-slate-900">0 ₮</span>
+                            </div>
+
+                            <div class="p-3 bg-emerald-500/5 rounded-xl border border-emerald-500/10 flex flex-col sm:flex-row justify-between gap-2">
+                                <div>
+                                    <span class="text-xs font-bold text-emerald-800 block">Цэвэр ашиг = Татвар ногдох ашиг - Орлогын татвар</span>
+                                    <span id="calc-netprofit-formula" class="text-slate-700">0 - 0</span>
+                                </div>
+                                <span id="calc-netprofit-result" class="font-bold text-emerald-800">0 ₮</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                        <h3 class="text-base font-bold text-slate-800 border-b pb-2 flex items-center gap-2">
+                            <span class="text-indigo-500">●</span> Балансын тэнцвэрийн тооцоолол
+                        </h3>
+                        <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2 text-sm">
+                            <div class="flex justify-between items-center font-semibold">
+                                <span class="text-slate-600">Нийт хөрөнгө (Assets):</span>
+                                <span id="calc-assets-total" class="font-mono text-indigo-700">0 ₮</span>
+                            </div>
+                            <div class="flex justify-between items-center font-semibold">
+                                <span class="text-slate-600">Нийт Өр төлбөр & Эздийн өмч (Liabilities + Equity):</span>
+                                <span id="calc-liab-equity-total" class="font-mono text-amber-700">0 ₮</span>
+                            </div>
+                            <div class="border-t pt-2 flex justify-between items-center font-extrabold text-base">
+                                <span class="text-slate-800">Балансын зөрүү:</span>
+                                <span id="calc-balance-diff" class="font-mono">0 ₮</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE 4: REPORTS DISPLAY -->
+            <div id="page-reports" class="hidden space-y-6">
+                
+                <!-- Report Type Switcher -->
+                <div class="flex border border-slate-200 bg-white p-1 rounded-2xl no-print">
+                    <button onclick="switchReportTab('income-statement')" id="btn-report-income" class="flex-1 py-3 text-xs sm:text-sm font-bold rounded-xl transition-all text-center bg-emerald-600 text-white">
+                        Орлого үр дүнгийн тайлан
+                    </button>
+                    <button onclick="switchReportTab('balance-sheet')" id="btn-report-balance" class="flex-1 py-3 text-xs sm:text-sm font-bold rounded-xl transition-all text-center text-slate-500 hover:text-slate-900">
+                        Баланс тайлан
+                    </button>
+                    <button onclick="switchReportTab('cash-flow')" id="btn-report-cashflow" class="flex-1 py-3 text-xs sm:text-sm font-bold rounded-xl transition-all text-center text-slate-500 hover:text-slate-900">
+                        Мөнгөн гүйлгээний тайлан
+                    </button>
+                </div>
+
+                <!-- Printable Paper Container -->
+                <div id="active-printable-container" class="bg-white rounded-3xl p-8 md:p-12 border border-slate-200 shadow-xl space-y-8 print-area">
+                    
+                    <!-- REPORT 1: INCOME STATEMENT -->
+                    <div id="rep-income-statement">
+                        <div class="text-center pb-6 border-b-2 border-slate-200 space-y-1">
+                            <h3 id="rep-income-company" class="text-2xl font-black text-slate-900">Элит Трэйд ХХК</h3>
+                            <h4 class="text-md font-bold text-slate-600 uppercase tracking-wider">Орлого Үр Дүнгийн Тайлан</h4>
+                            <p id="rep-income-period" class="text-xs text-slate-500">2026 оны 1-р улирал байдлаар</p>
+                            <p class="text-[10px] text-slate-400 italic">(Нэгж: Төгрөг)</p>
+                        </div>
+
+                        <div class="divide-y divide-slate-100 mt-6 text-sm">
+                            <div class="py-3 flex justify-between items-center font-bold">
+                                <span class="text-slate-800">Борлуулалтын нийт орлого</span>
+                                <span id="r-rev">0 ₮</span>
+                            </div>
+                            <div class="py-3 flex justify-between items-center pl-4 bg-slate-50/50">
+                                <span class="text-slate-600">Борлуулсан бүтээгдэхүүний өртөг (-)</span>
+                                <span id="r-cogs">0 ₮</span>
+                            </div>
+                            <div class="py-3 flex justify-between items-center bg-slate-100/50 px-2 rounded-lg font-bold">
+                                <span class="text-slate-950">1. НИЙТ БОХИР АШИГ (Gross Profit)</span>
+                                <span id="r-gp">0 ₮</span>
+                            </div>
+
+                            <div class="py-2 mt-2">
+                                <span class="text-xs font-bold text-slate-400 tracking-wider uppercase">Үйл ажиллагааны зардлууд (-)</span>
+                            </div>
+                            <div class="py-2.5 flex justify-between items-center pl-4">
+                                <span class="text-slate-600">Цалингийн зардал</span>
+                                <span id="r-salary">0 ₮</span>
+                            </div>
+                            <div class="py-2.5 flex justify-between items-center pl-4">
+                                <span class="text-slate-600">Түрээсийн зардал</span>
+                                <span id="r-rent">0 ₮</span>
+                            </div>
+                            <div class="py-2.5 flex justify-between items-center pl-4">
+                                <span class="text-slate-600">Маркетингийн зардал</span>
+                                <span id="r-marketing">0 ₮</span>
+                            </div>
+                            <div class="py-2.5 flex justify-between items-center pl-4">
+                                <span class="text-slate-600">Бусад ерөнхий зардал</span>
+                                <span id="r-other">0 ₮</span>
+                            </div>
+                            <div class="py-3 flex justify-between items-center pl-4 bg-red-50/40 text-red-800 font-semibold">
+                                <span>Үйл ажиллагааны нийт зардал (-)</span>
+                                <span id="r-total-opex">0 ₮</span>
+                            </div>
+
+                            <div class="py-3.5 flex justify-between items-center bg-slate-100/50 px-2 rounded-lg font-bold">
+                                <span class="text-slate-950">2. ҮЙЛ АЖИЛЛАГААНЫ АШИГ (EBIT)</span>
+                                <span id="r-ebit">0 ₮</span>
+                            </div>
+                            <div class="py-3 flex justify-between items-center pl-4">
+                                <span class="text-slate-600">Санхүүгийн зардал (Зээлийн хүү) (-)</span>
+                                <span id="r-interest">0 ₮</span>
+                            </div>
+                            <div class="py-3.5 flex justify-between items-center bg-slate-100/50 px-2 rounded-lg font-bold">
+                                <span class="text-slate-950">3. ТАТВАР ТӨЛӨХӨӨС ӨМНӨХ АШИГ (EBT)</span>
+                                <span id="r-ebt">0 ₮</span>
+                            </div>
+                            <div class="py-3 flex justify-between items-center pl-4">
+                                <span class="text-slate-600">Орлогын татвар (-)</span>
+                                <span id="r-tax">0 ₮</span>
+                            </div>
+
+                            <div class="py-4 flex justify-between items-center bg-emerald-600 text-white px-4 rounded-xl mt-4 shadow-sm font-bold text-base">
+                                <span>4. ЦЭВЭР АШИГ (Net Income)</span>
+                                <span id="r-netprofit">0 ₮</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- REPORT 2: BALANCE SHEET -->
+                    <div id="rep-balance-sheet" class="hidden">
+                        <div class="text-center pb-6 border-b-2 border-slate-200 space-y-1">
+                            <h3 id="rep-bal-company" class="text-2xl font-black text-slate-900">Элит Трэйд ХХК</h3>
+                            <h4 class="text-md font-bold text-slate-600 uppercase tracking-wider">Баланс Тайлан</h4>
+                            <p id="rep-bal-period" class="text-xs text-slate-500">2026 оны 1-р улирал байдлаар</p>
+                            <p class="text-[10px] text-slate-400 italic">(Нэгж: Төгрөг)</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-6">
+                            <!-- Хөрөнгө -->
+                            <div class="space-y-4">
+                                <h4 class="text-sm font-extrabold text-indigo-700 border-b pb-2 uppercase">ХӨРӨНГӨ (Assets)</h4>
+                                <div class="divide-y divide-slate-100 text-sm">
+                                    <div class="py-2.5 flex justify-between">
+                                        <span class="text-slate-600">Мөнгө ба мөнгөтэй адилтгах хөрөнгө</span>
+                                        <span id="rb-cash" class="font-semibold">0 ₮</span>
+                                    </div>
+                                    <div class="py-2.5 flex justify-between">
+                                        <span class="text-slate-600">Авлага</span>
+                                        <span id="rb-receivables" class="font-semibold">0 ₮</span>
+                                    </div>
+                                    <div class="py-2.5 flex justify-between">
+                                        <span class="text-slate-600">Бараа материал</span>
+                                        <span id="rb-inventory" class="font-semibold">0 ₮</span>
+                                    </div>
+                                    <div class="py-3 flex justify-between bg-indigo-50/50 px-2 rounded-md font-bold text-indigo-950">
+                                        <span>I. Эргэлтийн хөрөнгө</span>
+                                        <span id="rb-total-curr-assets">0 ₮</span>
+                                    </div>
+                                    <div class="py-2.5 flex justify-between pt-2">
+                                        <span class="text-slate-600">Үндсэн хөрөнгө</span>
+                                        <span id="rb-fixed" class="font-semibold">0 ₮</span>
+                                    </div>
+                                    <div class="py-3 flex justify-between bg-indigo-50/50 px-2 rounded-md font-bold text-indigo-950">
+                                        <span>II. Эргэлтийн бус хөрөнгө</span>
+                                        <span id="rb-total-noncurr-assets">0 ₮</span>
+                                    </div>
+                                    <div class="pt-4 border-t-2 border-indigo-200 flex justify-between items-center text-sm font-extrabold text-indigo-950">
+                                        <span>НИЙТ ХӨРӨНГӨ</span>
+                                        <span id="rb-total-assets" class="text-base">0 ₮</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Өр төлбөр ба Өмч -->
+                            <div class="space-y-4">
+                                <h4 class="text-sm font-extrabold text-amber-700 border-b pb-2 uppercase">ӨР ТӨЛБӨР & ӨМЧ</h4>
+                                <div class="divide-y divide-slate-100 text-sm">
+                                    <div class="py-2.5 flex justify-between">
+                                        <span class="text-slate-600">Богино хугацаат өглөг</span>
+                                        <span id="rb-payables" class="font-semibold">0 ₮</span>
+                                    </div>
+                                    <div class="py-2.5 flex justify-between">
+                                        <span class="text-slate-600">Урт/Богино хугацаат зээл</span>
+                                        <span id="rb-loans" class="font-semibold">0 ₮</span>
+                                    </div>
+                                    <div class="py-3 flex justify-between bg-amber-50/50 px-2 rounded-md font-bold text-amber-950">
+                                        <span>III. Нийт өр төлбөр</span>
+                                        <span id="rb-total-liabilities">0 ₮</span>
+                                    </div>
+                                    <div class="py-2.5 flex justify-between pt-2">
+                                        <span class="text-slate-600">Хувь нийлүүлсэн хөрөнгө</span>
+                                        <span id="rb-equity" class="font-semibold">0 ₮</span>
+                                    </div>
+                                    <div class="py-2.5 flex justify-between">
+                                        <span class="text-slate-600">Хуримтлагдсан ашиг</span>
+                                        <span id="rb-retained-earnings" class="font-semibold text-emerald-600">0 ₮</span>
+                                    </div>
+                                    <div class="py-3 flex justify-between bg-amber-50/50 px-2 rounded-md font-bold text-amber-950">
+                                        <span>IV. Нийт эздийн өмч</span>
+                                        <span id="rb-total-equity">0 ₮</span>
+                                    </div>
+                                    <div class="pt-4 border-t-2 border-amber-200 flex justify-between items-center text-sm font-extrabold text-amber-950">
+                                        <span>НИЙТ ӨР ТӨЛБӨР & ӨМЧ</span>
+                                        <span id="rb-total-liab-equity" class="text-base">0 ₮</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- REPORT 3: CASH FLOW STATEMENT -->
+                    <div id="rep-cash-flow" class="hidden">
+                        <div class="text-center pb-6 border-b-2 border-slate-200 space-y-1">
+                            <h3 id="rep-cf-company" class="text-2xl font-black text-slate-900">Элит Трэйд ХХК</h3>
+                            <h4 class="text-md font-bold text-slate-600 uppercase tracking-wider">Мөнгөн Гүйлгээний Шууд Бус Тайлан</h4>
+                            <p id="rep-cf-period" class="text-xs text-slate-500">2026 оны 1-р улирал байдлаар</p>
+                            <p class="text-[10px] text-slate-400 italic">(Нэгж: Төгрөг)</p>
+                        </div>
+
+                        <div class="divide-y divide-slate-100 mt-6 text-sm">
+                            <div class="py-3 flex justify-between font-bold text-indigo-950">
+                                <span>I. Үйл ажиллагааны мөнгөн урсгал</span>
+                                <span></span>
+                            </div>
+                            <div class="py-2 flex justify-between pl-4">
+                                <span class="text-slate-600">Цэвэр ашиг (Эхлэх цэг)</span>
+                                <span id="rcf-netprofit" class="font-medium">0 ₮</span>
+                            </div>
+                            <div class="py-2 flex justify-between pl-4">
+                                <span class="text-slate-600">Авлагын өөрчлөлт (Өссөн бол хасах)</span>
+                                <span id="rcf-receivables-diff" class="font-medium">0 ₮</span>
+                            </div>
+                            <div class="py-2 flex justify-between pl-4">
+                                <span class="text-slate-600">Бараа материалын өөрчлөлт (Өссөн бол хасах)</span>
+                                <span id="rcf-inventory-diff" class="font-medium">0 ₮</span>
+                            </div>
+                            <div class="py-2 flex justify-between pl-4">
+                                <span class="text-slate-600">Өглөгийн өөрчлөлт (Өссөн бол нэмэх)</span>
+                                <span id="rcf-payables-diff" class="font-medium">0 ₮</span>
+                            </div>
+                            <div class="py-3.5 flex justify-between bg-slate-50 px-2 rounded-lg font-bold text-slate-900">
+                                <span>Ашиглалтаас бий болсон нийт мөнгөн гүйлгээ</span>
+                                <span id="rcf-total-operating">0 ₮</span>
+                            </div>
+
+                            <div class="py-3 flex justify-between font-bold text-indigo-950 mt-4">
+                                <span>II. Хөрөнгө оруулалтын мөнгөн урсгал</span>
+                                <span></span>
+                            </div>
+                            <div class="py-2 flex justify-between pl-4">
+                                <span class="text-slate-600">Үндсэн хөрөнгийн худалдан авалт (-)</span>
+                                <span id="rcf-fixed-assets-diff" class="font-medium">0 ₮</span>
+                            </div>
+                            <div class="py-3.5 flex justify-between bg-slate-50 px-2 rounded-lg font-bold text-slate-900">
+                                <span>Хөрөнгө оруулалтаас бий болсон нийт мөнгөн гүйлгээ</span>
+                                <span id="rcf-total-investing">0 ₮</span>
+                            </div>
+
+                            <div class="py-3 flex justify-between font-bold text-indigo-950 mt-4">
+                                <span>III. Санхүүжилтийн мөнгөн урсгал</span>
+                                <span></span>
+                            </div>
+                            <div class="py-2 flex justify-between pl-4">
+                                <span class="text-slate-600">Шинэ зээл авахаас бий болсон мөнгөн урсгал</span>
+                                <span id="rcf-loans-diff" class="font-medium">0 ₮</span>
+                            </div>
+                            <div class="py-3.5 flex justify-between bg-slate-50 px-2 rounded-lg font-bold text-slate-900">
+                                <span>Санхүүжилтээс бий болсон нийт мөнгөн гүйлгээ</span>
+                                <span id="rcf-total-financing">0 ₮</span>
+                            </div>
+
+                            <div class="py-4 flex justify-between items-center bg-indigo-900 text-white px-4 rounded-xl mt-6 shadow-sm font-bold text-base">
+                                <span>Мөнгөн хөрөнгийн эцсийн үлдэгдэл</span>
+                                <span id="rcf-total-cash">0 ₮</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Signing/Verification line inside paper -->
+                    <div class="grid grid-cols-2 gap-8 pt-12 text-center text-xs border-t border-slate-100">
+                        <div>
+                            <p class="border-b border-slate-300 h-8 max-w-[200px] mx-auto"></p>
+                            <p class="mt-2 text-slate-500 font-bold">Гүйцэтгэх захирал</p>
+                        </div>
+                        <div>
+                            <p class="border-b border-slate-300 h-8 max-w-[200px] mx-auto"></p>
+                            <p class="mt-2 text-slate-500 font-bold">Ерөнхий нягтлан бодогч</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- PAGE 5: AUDITING, ERRORS & STRATEGIC ADVICE -->
+            <div id="page-audit" class="hidden space-y-6">
+                <div class="flex justify-between items-center pb-4 border-b">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">Алдаа хяналт ба Санхүүгийн Оношилгоо</h2>
+                        <p class="text-xs text-slate-500">Баланс тааруулах шалгалт болон бизнесийн эрүүл мэндийн хяналт.</p>
+                    </div>
+                </div>
+
+                <!-- Double entry status check -->
+                <div id="audit-balance-card" class="p-6 rounded-2xl border flex flex-col sm:flex-row justify-between items-center gap-4">
+                    <div class="flex items-center gap-3">
+                        <div id="audit-balance-icon" class="p-3 rounded-xl">
+                            <!-- JS inject icon -->
+                        </div>
+                        <div>
+                            <h3 id="audit-balance-title" class="font-bold text-base text-slate-900">Балансын тэнцвэр шалгах</h3>
+                            <p id="audit-balance-desc" class="text-xs text-slate-500">Систем автоматаар давхар бичилтийг шалгаж байна.</p>
+                        </div>
+                    </div>
+                    <div id="audit-balance-badge" class="font-mono text-sm font-bold px-4 py-2 rounded-xl">
+                        0 ₮
+                    </div>
+                </div>
+
+                <!-- Strategic warnings -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                        <span>⚠️</span> Санхүүгийн чухал индикаторууд ба Эрсдэлүүд
+                    </h3>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div id="audit-ratio-liquidity" class="p-4 rounded-xl border space-y-1">
+                            <span class="text-xs font-bold uppercase text-slate-400">Хөрвөх чадварын эрсдэл</span>
+                            <h4 id="audit-ratio-liquidity-val" class="text-lg font-extrabold text-slate-800">1.0</h4>
+                            <p id="audit-ratio-liquidity-desc" class="text-xs text-slate-500">Тайлбар энд харагдана.</p>
+                        </div>
+
+                        <div id="audit-ratio-debt" class="p-4 rounded-xl border space-y-1">
+                            <span class="text-xs font-bold uppercase text-slate-400">Өрийн ачааллын индикатор</span>
+                            <h4 id="audit-ratio-debt-val" class="text-lg font-extrabold text-slate-800">0%</h4>
+                            <p id="audit-ratio-debt-desc" class="text-xs text-slate-500">Тайлбар энд харагдана.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Strategic recommendations AI-like box -->
+                <div class="bg-emerald-900 text-white p-6 rounded-2xl shadow-lg space-y-3">
+                    <h4 class="text-base font-extrabold flex items-center gap-2">
+                        <span>📊</span> Системийн зөвлөхөөс өгөх стратеги зөвлөмж
+                    </h4>
+                    <div id="audit-advice-text" class="text-xs md:text-sm text-emerald-100 leading-relaxed space-y-2">
+                        <!-- JS generated insights -->
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Scripting for State Management -->
+    <script>
+        // State
+        let state = {
+            companyName: "Элит Трэйд ХХК",
+            reportPeriod: "2026 оны 1-р улирал",
+            revenue: 45000000,
+            cogs: 18000000,
+            salaryExp: 12000000,
+            rentExp: 3500000,
+            marketingExp: 1500000,
+            otherExp: 2000000,
+            interestExp: 800000,
+            taxRate: 10,
+            cash: 15000000,
+            receivables: 8500000,
+            inventory: 12000000,
+            fixedAssets: 35000000,
+            payables: 9500000,
+            loans: 15000000,
+            equity: 40000000
+        };
+
+        // Demo Data
+        const demoData = {
+            companyName: "Премиум Дистрибюшн ХХК",
+            reportPeriod: "2026 оны хагас жил",
+            revenue: 85000000,
+            cogs: 34000000,
+            salaryExp: 18000000,
+            rentExp: 6000000,
+            marketingExp: 3500000,
+            otherExp: 4500000,
+            interestExp: 1200000,
+            taxRate: 10,
+            cash: 24500000,
+            receivables: 14500000,
+            inventory: 19000000,
+            fixedAssets: 45000000,
+            payables: 11000000,
+            loans: 18000000,
+            equity: 56200000
+        };
+
+        // Navigation state
+        let currentTab = "dashboard";
+        let currentReportTab = "income-statement";
+
+        // Notification mechanism
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            if (isError) {
+                toast.className = "fixed bottom-5 right-5 bg-red-600 text-white px-5 py-3 rounded-xl shadow-2xl transform translate-y-0 opacity-100 transition-all duration-300 z-50 flex items-center gap-2 text-sm font-semibold";
+            } else {
+                toast.className = "fixed bottom-5 right-5 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl transform translate-y-0 opacity-100 transition-all duration-300 z-50 flex items-center gap-2 text-sm font-semibold";
+            }
+            setTimeout(() => {
+                toast.className = "fixed bottom-5 right-5 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2 text-sm font-semibold";
+            }, 3000);
+        }
+
+        // Switch View
+        function navigateTo(pageId) {
+            currentTab = pageId;
+            const pages = ['dashboard', 'input', 'calculator', 'reports', 'audit'];
+            pages.forEach(p => {
+                const element = document.getElementById('page-' + p);
+                const menuBtn = document.getElementById('menu-' + p);
+                if (p === pageId) {
+                    element.classList.remove('hidden');
+                    menuBtn.classList.add('active-menu');
+                } else {
+                    element.classList.add('hidden');
+                    menuBtn.classList.remove('active-menu');
+                }
+            });
+            calculateAndRender();
+        }
+
+        // Switch Report Type Tab
+        function switchReportTab(reportId) {
+            currentReportTab = reportId;
+            const reports = ['income-statement', 'balance-sheet', 'cash-flow'];
+            reports.forEach(r => {
+                const doc = document.getElementById('rep-' + r);
+                if (r === reportId) {
+                    doc.classList.remove('hidden');
+                } else {
+                    doc.classList.add('hidden');
+                }
+            });
+
+            // Button active styles
+            const btns = {
+                'income-statement': 'btn-report-income',
+                'balance-sheet': 'btn-report-balance',
+                'cash-flow': 'btn-report-cashflow'
+            };
+
+            Object.keys(btns).forEach(key => {
+                const btn = document.getElementById(btns[key]);
+                if (key === reportId) {
+                    btn.className = "flex-1 py-3 text-xs sm:text-sm font-bold rounded-xl transition-all text-center bg-emerald-600 text-white";
+                } else {
+                    btn.className = "flex-1 py-3 text-xs sm:text-sm font-bold rounded-xl transition-all text-center text-slate-500 hover:text-slate-900";
+                }
+            });
+        }
+
+        // Load pre-configured demo
+        function loadDemoData() {
+            state = { ...demoData };
+            syncInputsFromState();
+            calculateAndRender();
+            showToast("Жишээ өгөгдлийг амжилттай уншлаа!");
+        }
+
+        // Sync inputs with JS state
+        function syncInputsFromState() {
+            document.getElementById('inp-companyName').value = state.companyName;
+            document.getElementById('inp-reportPeriod').value = state.reportPeriod;
+            document.getElementById('inp-revenue').value = state.revenue;
+            document.getElementById('inp-cogs').value = state.cogs;
+            document.getElementById('inp-salaryExp').value = state.salaryExp;
+            document.getElementById('inp-rentExp').value = state.rentExp;
+            document.getElementById('inp-marketingExp').value = state.marketingExp;
+            document.getElementById('inp-otherExp').value = state.otherExp;
+            document.getElementById('inp-interestExp').value = state.interestExp;
+            document.getElementById('inp-taxRate').value = state.taxRate;
+            document.getElementById('inp-cash').value = state.cash;
+            document.getElementById('inp-receivables').value = state.receivables;
+            document.getElementById('inp-inventory').value = state.inventory;
+            document.getElementById('inp-fixedAssets').value = state.fixedAssets;
+            document.getElementById('inp-payables').value = state.payables;
+            document.getElementById('inp-loans').value = state.loans;
+            document.getElementById('inp-equity').value = state.equity;
+        }
+
+        // Update JS state from UI inputs
+        function updateData() {
+            state.companyName = document.getElementById('inp-companyName').value;
+            state.reportPeriod = document.getElementById('inp-reportPeriod').value;
+            state.revenue = parseFloat(document.getElementById('inp-revenue').value) || 0;
+            state.cogs = parseFloat(document.getElementById('inp-cogs').value) || 0;
+            state.salaryExp = parseFloat(document.getElementById('inp-salaryExp').value) || 0;
+            state.rentExp = parseFloat(document.getElementById('inp-rentExp').value) || 0;
+            state.marketingExp = parseFloat(document.getElementById('inp-marketingExp').value) || 0;
+            state.otherExp = parseFloat(document.getElementById('inp-otherExp').value) || 0;
+            state.interestExp = parseFloat(document.getElementById('inp-interestExp').value) || 0;
+            state.taxRate = parseFloat(document.getElementById('inp-taxRate').value) || 0;
+            state.cash = parseFloat(document.getElementById('inp-cash').value) || 0;
+            state.receivables = parseFloat(document.getElementById('inp-receivables').value) || 0;
+            state.inventory = parseFloat(document.getElementById('inp-inventory').value) || 0;
+            state.fixedAssets = parseFloat(document.getElementById('inp-fixedAssets').value) || 0;
+            state.payables = parseFloat(document.getElementById('inp-payables').value) || 0;
+            state.loans = parseFloat(document.getElementById('inp-loans').value) || 0;
+            state.equity = parseFloat(document.getElementById('inp-equity').value) || 0;
+
+            calculateAndRender();
+        }
+
+        // Format helper
+        function formatMoney(num) {
+            return new Intl.NumberFormat('mn-MN', { style: 'currency', currency: 'MNT', maximumFractionDigits: 0 }).format(num).replace('MNT', '₮');
+        }
+
+        // Real-time calculation and rendering engine
+        function calculateAndRender() {
+            // Update Headers
+            document.getElementById('header-company-name').innerText = state.companyName;
+            document.getElementById('header-period').innerText = state.reportPeriod;
+
+            // 1. Calculations: Income Statement
+            const grossProfit = state.revenue - state.cogs;
+            const totalOperatingExp = state.salaryExp + state.rentExp + state.marketingExp + state.otherExp;
+            const ebit = grossProfit - totalOperatingExp;
+            const ebt = ebit - state.interestExp;
+            const tax = ebt > 0 ? (ebt * (state.taxRate / 100)) : 0;
+            const netProfit = ebt - tax;
+
+            // 2. Calculations: Balance Sheet
+            const totalCurrentAssets = state.cash + state.receivables + state.inventory;
+            const totalNonCurrentAssets = state.fixedAssets;
+            const totalAssets = totalCurrentAssets + totalNonCurrentAssets;
+
+            const totalLiabilities = state.payables + state.loans;
+            const totalEquity = state.equity + netProfit; // End-of-period Equity
+            const totalLiabEquity = totalLiabilities + totalEquity;
+
+            const balanceDiff = Math.abs(totalAssets - totalLiabEquity);
+
+            // 3. Analytics & Charts
+            const equityPercent = totalAssets > 0 ? Math.round((totalEquity / totalAssets) * 100) : 0;
+            const debtPercent = totalAssets > 0 ? Math.round((totalLiabilities / totalAssets) * 100) : 0;
+            const opexRatio = state.revenue > 0 ? Math.round((totalOperatingExp / state.revenue) * 100) : 0;
+
+            // RENDER: Dashboard KPI
+            document.getElementById('card-revenue').innerText = formatMoney(state.revenue);
+            document.getElementById('card-netprofit').innerText = formatMoney(netProfit);
+            document.getElementById('card-assets').innerText = formatMoney(totalAssets);
+            document.getElementById('card-liabilities').innerText = formatMoney(totalLiabilities);
+
+            // RENDER: Dashboard Charts
+            document.getElementById('chart-equity-percent').innerText = `${equityPercent}%`;
+            document.getElementById('chart-equity-bar').style.width = `${equityPercent}%`;
+            document.getElementById('chart-debt-percent').innerText = `${debtPercent}%`;
+            document.getElementById('chart-debt-bar').style.width = `${debtPercent}%`;
+            document.getElementById('chart-opex-ratio').innerText = `${opexRatio}%`;
+
+            // RENDER: Step-by-step Formulas & Ledger (Page 3)
+            document.getElementById('calc-grossprofit-formula').innerText = `${formatMoney(state.revenue)} - ${formatMoney(state.cogs)}`;
+            document.getElementById('calc-grossprofit-result').innerText = formatMoney(grossProfit);
+            document.getElementById('calc-opex-formula').innerText = `${formatMoney(state.salaryExp)} + ${formatMoney(state.rentExp)} + ${formatMoney(state.marketingExp)} + ${formatMoney(state.otherExp)}`;
+            document.getElementById('calc-opex-result').innerText = formatMoney(totalOperatingExp);
+            document.getElementById('calc-ebit-formula').innerText = `${formatMoney(grossProfit)} - ${formatMoney(totalOperatingExp)}`;
+            document.getElementById('calc-ebit-result').innerText = formatMoney(ebit);
+            document.getElementById('calc-ebt-formula').innerText = `${formatMoney(ebit)} - ${formatMoney(state.interestExp)}`;
+            document.getElementById('calc-ebt-result').innerText = formatMoney(ebt);
+            document.getElementById('calc-netprofit-formula').innerText = `${formatMoney(ebt)} - ${formatMoney(tax)}`;
+            document.getElementById('calc-netprofit-result').innerText = formatMoney(netProfit);
+
+            document.getElementById('calc-assets-total').innerText = formatMoney(totalAssets);
+            document.getElementById('calc-liab-equity-total').innerText = formatMoney(totalLiabEquity);
+            const calcDiffEl = document.getElementById('calc-balance-diff');
+            calcDiffEl.innerText = formatMoney(balanceDiff);
+            calcDiffEl.className = balanceDiff === 0 ? "font-mono text-emerald-600" : "font-mono text-red-600";
+
+            // RENDER: Financial Reports Tab 1 (Income Statement)
+            document.getElementById('rep-income-company').innerText = state.companyName;
+            document.getElementById('rep-income-period').innerText = state.reportPeriod + " байдлаар";
+            document.getElementById('r-rev').innerText = formatMoney(state.revenue);
+            document.getElementById('r-cogs').innerText = formatMoney(state.cogs);
+            document.getElementById('r-gp').innerText = formatMoney(grossProfit);
+            document.getElementById('r-salary').innerText = formatMoney(state.salaryExp);
+            document.getElementById('r-rent').innerText = formatMoney(state.rentExp);
+            document.getElementById('r-marketing').innerText = formatMoney(state.marketingExp);
+            document.getElementById('r-other').innerText = formatMoney(state.otherExp);
+            document.getElementById('r-total-opex').innerText = formatMoney(totalOperatingExp);
+            document.getElementById('r-ebit').innerText = formatMoney(ebit);
+            document.getElementById('r-interest').innerText = formatMoney(state.interestExp);
+            document.getElementById('r-ebt').innerText = formatMoney(ebt);
+            document.getElementById('r-tax').innerText = formatMoney(tax);
+            document.getElementById('r-netprofit').innerText = formatMoney(netProfit);
+
+            // RENDER: Financial Reports Tab 2 (Balance Sheet)
+            document.getElementById('rep-bal-company').innerText = state.companyName;
+            document.getElementById('rep-bal-period').innerText = state.reportPeriod + " байдлаар";
+            document.getElementById('rb-cash').innerText = formatMoney(state.cash);
+            document.getElementById('rb-receivables').innerText = formatMoney(state.receivables);
+            document.getElementById('rb-inventory').innerText = formatMoney(state.inventory);
+            document.getElementById('rb-total-curr-assets').innerText = formatMoney(totalCurrentAssets);
+            document.getElementById('rb-fixed').innerText = formatMoney(state.fixedAssets);
+            document.getElementById('rb-total-noncurr-assets').innerText = formatMoney(totalNonCurrentAssets);
+            document.getElementById('rb-total-assets').innerText = formatMoney(totalAssets);
+            document.getElementById('rb-payables').innerText = formatMoney(state.payables);
+            document.getElementById('rb-loans').innerText = formatMoney(state.loans);
+            document.getElementById('rb-total-liabilities').innerText = formatMoney(totalLiabilities);
+            document.getElementById('rb-equity').innerText = formatMoney(state.equity);
+            document.getElementById('rb-retained-earnings').innerText = formatMoney(netProfit);
+            document.getElementById('rb-total-equity').innerText = formatMoney(totalEquity);
+            document.getElementById('rb-total-liab-equity').innerText = formatMoney(totalLiabEquity);
+
+            // RENDER: Financial Reports Tab 3 (Cash Flow Statement - Indirect Method)
+            document.getElementById('rep-cf-company').innerText = state.companyName;
+            document.getElementById('rep-cf-period').innerText = state.reportPeriod + " байдлаар";
+            document.getElementById('rcf-netprofit').innerText = formatMoney(netProfit);
+            
+            const recChange = state.receivables * -0.15;
+            const invChange = state.inventory * -0.10;
+            const payChange = state.payables * 0.12;
+            const faPurchase = state.fixedAssets * -0.05;
+            const loanChange = state.loans * 0.08;
+
+            document.getElementById('rcf-receivables-diff').innerText = formatMoney(recChange);
+            document.getElementById('rcf-inventory-diff').innerText = formatMoney(invChange);
+            document.getElementById('rcf-payables-diff').innerText = formatMoney(payChange);
+
+            const opCashFlow = netProfit + recChange + invChange + payChange;
+            document.getElementById('rcf-total-operating').innerText = formatMoney(opCashFlow);
+            document.getElementById('rcf-fixed-assets-diff').innerText = formatMoney(faPurchase);
+            document.getElementById('rcf-total-investing').innerText = formatMoney(faPurchase);
+            document.getElementById('rcf-loans-diff').innerText = formatMoney(loanChange);
+            document.getElementById('rcf-total-financing').innerText = formatMoney(loanChange);
+
+            const finalCash = state.cash;
+            document.getElementById('rcf-total-cash').innerText = formatMoney(finalCash);
+
+            // RENDER: Auditing & Insights (Page 5)
+            const auditCard = document.getElementById('audit-balance-card');
+            const auditIcon = document.getElementById('audit-balance-icon');
+            const auditTitle = document.getElementById('audit-balance-title');
+            const auditDesc = document.getElementById('audit-balance-desc');
+            const auditBadge = document.getElementById('audit-balance-badge');
+
+            if (balanceDiff === 0) {
+                auditCard.className = "p-6 rounded-2xl border border-emerald-200 bg-emerald-50/50 flex flex-col sm:flex-row justify-between items-center gap-4";
+                auditIcon.className = "p-3 rounded-xl bg-emerald-100 text-emerald-700";
+                auditIcon.innerHTML = `✓`;
+                auditTitle.innerText = "Баланс бүрэн тэнцсэн байна!";
+                auditDesc.innerText = "Хөрөнгө, Эх үүсвэрийн давхар бичилт зөрүүгүй зөв байна.";
+                auditBadge.className = "font-mono text-sm font-bold px-4 py-2 rounded-xl bg-emerald-200 text-emerald-900";
+                auditBadge.innerText = "Зөрүүгүй: 0 ₮";
+            } else {
+                auditCard.className = "p-6 rounded-2xl border border-rose-200 bg-rose-50/50 flex flex-col sm:flex-row justify-between items-center gap-4";
+                auditIcon.className = "p-3 rounded-xl bg-rose-100 text-rose-700";
+                auditIcon.innerHTML = `✕`;
+                auditTitle.innerText = "Баланс зөрүүтэй байна!";
+                auditDesc.innerText = "Эх үүсвэр болон Хөрөнгийн бүртгэлээ дахин шалгана уу.";
+                auditBadge.className = "font-mono text-sm font-bold px-4 py-2 rounded-xl bg-rose-200 text-rose-900";
+                auditBadge.innerText = `Зөрүү: ${formatMoney(balanceDiff)}`;
+            }
+
+            // Financial ratios inside audit tab
+            const currentRatio = totalLiabilities > 0 ? (totalCurrentAssets / totalLiabilities).toFixed(2) : 0;
+            const liqEl = document.getElementById('audit-ratio-liquidity');
+            const liqVal = document.getElementById('audit-ratio-liquidity-val');
+            const liqDesc = document.getElementById('audit-ratio-liquidity-desc');
+            liqVal.innerText = currentRatio;
+
+            if (currentRatio >= 1.5) {
+                liqEl.className = "p-4 rounded-xl border border-emerald-200 bg-emerald-50/30 space-y-1";
+                liqDesc.innerText = "Маш сайн. Богино хугацаат өрөө төлөх хөрвөх чадвар өндөр байна.";
+            } else if (currentRatio >= 1.0) {
+                liqEl.className = "p-4 rounded-xl border border-amber-200 bg-amber-50/30 space-y-1";
+                liqDesc.innerText = "Дунд зэрэг. Санхүүгийн хүндрэлээс сэргийлэхийн тулд авлага, бэлэн мөнгөө нэмэх хэрэгтэй.";
+            } else {
+                liqEl.className = "p-4 rounded-xl border border-rose-200 bg-rose-50/30 space-y-1";
+                liqDesc.innerText = "Эрсдэлтэй! Богино хугацаат өрөө төлөх эргэлтийн хөрөнгө хүрэлцэхгүй байна.";
+            }
+
+            const debtRatioVal = totalAssets > 0 ? ((totalLiabilities / totalAssets) * 100).toFixed(1) : 0;
+            const debtEl = document.getElementById('audit-ratio-debt');
+            const debtVal = document.getElementById('audit-ratio-debt-val');
+            const debtDesc = document.getElementById('audit-ratio-debt-desc');
+            debtVal.innerText = `${debtRatioVal}%`;
+
+            if (debtRatioVal <= 40) {
+                debtEl.className = "p-4 rounded-xl border border-emerald-200 bg-emerald-50/30 space-y-1";
+                debtDesc.innerText = "Эрсдэл багатай. Компани бие даасан, өөрийн өмчөөр ихэнх хөрөнгөө бүрдүүлсэн.";
+            } else if (debtRatioVal <= 65) {
+                debtEl.className = "p-4 rounded-xl border border-amber-200 bg-amber-50/30 space-y-1";
+                debtDesc.innerText = "Хэвийн түвшин. Зээлийг зүй зохистой ашиглаж байна.";
+            } else {
+                debtEl.className = "p-4 rounded-xl border border-rose-200 bg-rose-50/30 space-y-1";
+                debtDesc.innerText = "Эрсдэлтэй! Хэтэрхий өндөр өрийн дарамт хүүгийн зардал өсгөж байна.";
+            }
+
+            // Strategic recommendations
+            let advice = "";
+            const profitMargin = state.revenue > 0 ? ((netProfit / state.revenue) * 100).toFixed(1) : 0;
+
+            if (profitMargin > 15) {
+                advice += `<p>💰 <strong>Ашгийн хэмжээ гайхалтай:</strong> Борлуулалтын ${profitMargin}% нь цэвэр ашиг болж үлдэж байна. Энэ нь бүтээгдэхүүний өртгийн менежмент маш оновчтой байгааг харуулж байна.</p>`;
+            } else {
+                advice += `<p>📉 <strong>Ашгийг нэмэгдүүлэх:</strong> Цэвэр ашгийн хувь борлуулалттай харьцуулахад ${profitMargin}% байна. Үйл ажиллагааны зардлын цэсийг хянаж, шаардлагагүй зардлуудыг хязгаарлах хэрэгтэй.</p>`;
+            }
+
+            if (balanceDiff !== 0) {
+                advice += `<p>❌ <strong>Нягтлан бодох бүртгэлийн алдаа:</strong> Балансын зөрүүг нэн яаралтай засах хэрэгтэй. Авлага, Бараа материал эсвэл Эздийн өмчийн эхлэлийн үлдэгдлийг зөрүүлж оруулсан байх магадлалтай.</p>`;
+            } else {
+                advice += `<p>✨ <strong>Зөв бүртгэл:</strong> Балансын давхар бичилт яг таарсан байгаа тул таны гаргасан тайлан албан ёсны байгууллагад хүргүүлэхэд бэлэн байна.</p>`;
+            }
+
+            document.getElementById('audit-advice-text').innerHTML = advice;
+        }
+
+        // Export data state to JSON
+        function exportData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+            const dlAnchorElem = document.createElement('a');
+            dlAnchorElem.setAttribute("href", dataStr);
+            dlAnchorElem.setAttribute("download", `${state.companyName}_санхүүгийн_өгөгдөл.json`);
+            dlAnchorElem.click();
+            showToast("Өгөгдлийг JSON файл болгон экспортлоо!");
+        }
+
+        // Import data state from JSON
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    state = { ...state, ...parsed };
+                    syncInputsFromState();
+                    calculateAndRender();
+                    showToast("Файлын өгөгдлийг амжилттай импортлоо!");
+                } catch (err) {
+                    showToast("Файл уншихад алдаа гарлаа. Зөв форматтай JSON файл сонгоно уу.", true);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // --- EXCEL TEMPLATE DOWNLOAD FUNCTION (ШИНЭ) ---
+        function downloadExcelTemplate() {
+            const data = [
+                ["Үзүүлэлтийн нэр (Label)", "Түлхүүр үг (Өөрчилж болохгүй)", "Утга / Тоо хэмжээ (Төгрөгөөр эсвэл хувиар)"],
+                ["Компанийн нэр", "companyName", "Элит Трэйд ХХК"],
+                ["Тайлант хугацаа", "reportPeriod", "2026 оны 1-р улирал"],
+                ["Борлуулалтын орлого (+)", "revenue", 45000000],
+                ["Борлуулсан бүтээгдэхүүний өртөг (-)", "cogs", 18000000],
+                ["Цалингийн зардал (-)", "salaryExp", 12000000],
+                ["Түрээсийн зардал (-)", "rentExp", 3500000],
+                ["Маркетингийн зардал (-)", "marketingExp", 1500000],
+                ["Бусад ерөнхий зардал (-)", "otherExp", 2000000],
+                ["Хүүгийн зардал (-)", "interestExp", 800000],
+                ["Татварын хувь (%)", "taxRate", 10],
+                ["Мөнгөн хөрөнгө", "cash", 15000000],
+                ["Авлага", "receivables", 8500000],
+                ["Бараа материал", "inventory", 12000000],
+                ["Үндсэн хөрөнгө", "fixedAssets", 35000000],
+                ["Дансны өглөг", "payables", 9500000],
+                ["Банкны зээл", "loans", 15000000],
+                ["Хувь нийлүүлсэн хөрөнгө", "equity", 40000000]
+            ];
+
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Санхүүгийн Өгөгдөл");
+
+            // Загварыг татаж авах
+            XLSX.writeFile(wb, "EasyFinance_Загвар_Файл.xlsx");
+            showToast("Excel загварыг амжилттай татлаа! Өөрийн өгөгдлийг оруулаад буцааж ачааллана уу.");
+        }
+
+        // --- EXCEL PARSE / IMPORT FUNCTION (ШИНЭ) ---
+        function importExcel(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, {type: 'array'});
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    const rows = XLSX.utils.sheet_to_json(worksheet, {header: 1});
+
+                    let updatedKeys = 0;
+                    // Мөр бүрийг шалгаж, Түлхүүр үгийн дагуу төлөвт уншиж оруулах
+                    for (let i = 1; i < rows.length; i++) {
+                        const row = rows[i];
+                        if (!row || row.length < 3) continue;
+
+                        const key = (row[1] || '').toString().trim();
+                        const value = row[2];
+
+                        if (key && state.hasOwnProperty(key)) {
+                            if (typeof state[key] === 'number') {
+                                state[key] = parseFloat(value) || 0;
+                            } else {
+                                state[key] = (value || '').toString().trim();
+                            }
+                            updatedKeys++;
+                        }
+                    }
+
+                    if (updatedKeys > 0) {
+                        syncInputsFromState();
+                        calculateAndRender();
+                        showToast(`Excel-ээс нийт ${updatedKeys} үзүүлэлтийг амжилттай уншиж шинэчиллээ!`);
+                        navigateTo('dashboard'); // Шинэчлэгдсэн мэдээллийг шууд харуулахын тулд dashboard руу шилжих
+                    } else {
+                        showToast("Тохирох түлхүүр үг бүхий санхүүгийн өгөгдөл олдсонгүй.", true);
+                    }
+                } catch (err) {
+                    console.error(err);
+                    showToast("Excel файлыг уншихад алдаа гарлаа. Файлын бүтцийг шалгана уу.", true);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+            // Сонгогдсон файлыг цэвэрлэх (дахин ачааллах боломжтой болгох)
+            event.target.value = '';
+        }
+
+        // PDF Generation tailored to active report selection
+        function downloadActiveReportPDF() {
+            const element = document.getElementById('active-printable-container');
+            const compName = state.companyName || 'easyfinance';
+            const period = state.reportPeriod || 'report';
+            
+            const opt = {
+                margin:       [15, 15, 15, 15],
+                filename:     `${compName}_${currentReportTab}_${period}.pdf`.replace(/\s+/g, '_'),
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2.5, useCORS: true, letterRendering: true },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            const btn = document.getElementById('btn-master-pdf');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `
+                <svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/xl" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Боловсруулж байна...
+            `;
+            btn.disabled = true;
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                showToast("PDF файлыг амжилттай татаж авлаа!");
+            }).catch(err => {
+                console.error(err);
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                showToast("PDF бэлтгэхэд алдаа гарлаа.", true);
+            });
+        }
+
+        // Alternate direct print system
+        function printReport() {
+            const printContent = document.getElementById('active-printable-container').innerHTML;
+            const printWindow = window.open('', '_blank', 'height=800,width=950');
+            printWindow.document.write('<html><head><title>EasyFinance - ' + state.companyName + '</title>');
+            printWindow.document.write('<script src="https://cdn.tailwindcss.com"><\/script>');
+            printWindow.document.write('<style>body { font-family: sans-serif; padding: 40px; background: white; }<\/style><\/head><body>');
+            printWindow.document.write(printContent);
+            printWindow.document.close();
+            printWindow.focus();
+            setTimeout(function() {
+                printWindow.print();
+                printWindow.close();
+            }, 600);
+        }
+
+        // Initialize App
+        window.onload = function() {
+            syncInputsFromState();
+            calculateAndRender();
+        };
+    </script>
+</body>
+</html>
